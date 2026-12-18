@@ -1,12 +1,12 @@
 # GifPick
 
-Tenor에서 GIF를 검색하고, 클릭 한 번으로 복사해 LINE Mac 앱에 붙여넣는 작은 macOS 앱입니다.
+GIPHY에서 GIF를 검색하고, 클릭 한 번으로 복사해 LINE Mac 앱에 붙여넣는 작은 macOS 앱입니다.
 
-> 이 프로젝트는 개인이 만든 비공식 도구이며 Tenor, Google, LINE(LY Corporation)과 아무런 관련이 없습니다.
+> 이 프로젝트는 개인이 만든 비공식 도구이며 GIPHY와 LINE(LY Corporation)과 아무런 관련이 없습니다.
 
 ## 기능
 
-- 앱 안에서 Tenor 검색
+- 앱 안에서 GIPHY 검색
 - GIF 클릭 시 원본 크기 GIF를 내려받아 클립보드에 복사
 - `⌥` + 클릭으로 상세 페이지 열기
 - "파일만 복사" 옵션
@@ -58,6 +58,6 @@ bash build.sh
 
 ## 주의 사항
 
-- Tenor 웹페이지 구조나 주소 형식이 바뀌면 작동하지 않을 수 있습니다.
-- Tenor를 이용할 때는 [Tenor 서비스 약관](https://tenor.com/legal-terms)을 따라야 합니다. 상업적 용도로 사용하지 마세요.
+- GIPHY 웹페이지 구조나 주소 형식이 바뀌면 작동하지 않을 수 있습니다.
+- GIPHY를 이용할 때는 [GIPHY 서비스 약관](https://giphy.com/terms)을 따라야 합니다. 상업적 용도로 사용하지 마세요.
 - GIF의 저작권은 각 권리자에게 있습니다.

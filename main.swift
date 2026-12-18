@@ -7,7 +7,7 @@ document.addEventListener('click', function (e) {
   if (!box) return;
   var img = box.tagName === 'IMG' ? box : box.querySelector('img');
   var src = img && (img.currentSrc || img.src);
-  if (!src || !/^https:\\/\\/media\\d*\\.tenor\\.com\\//.test(src)) return;
+  if (!src || !/^https:\\/\\/media\\d*\\.giphy\\.com\\//.test(src)) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (e.altKey) {
@@ -19,14 +19,16 @@ document.addEventListener('click', function (e) {
 }, true);
 """
 
-/// 썸네일 주소(webp, 작은 gif)를 원본 크기 GIF 주소로 바꾼다.
+/// GIPHY 미디어 주소를 원본 크기 GIF 주소로 바꾼다.
 func fullGifURL(_ src: String) -> URL? {
-    let pattern = #"^https://media\d*\.tenor\.com/(?:m/)?([A-Za-z0-9_-]+)AAA[A-Za-z0-9_-]{2}/([^/?#]+)\.(?:gif|webp|png|mp4)"#
-    guard let regex = try? NSRegularExpression(pattern: pattern),
-          let match = regex.firstMatch(in: src, range: NSRange(src.startIndex..., in: src)),
-          let id = Range(match.range(at: 1), in: src),
-          let name = Range(match.range(at: 2), in: src) else { return nil }
-    return URL(string: "https://media.tenor.com/\(src[id])AAAAC/\(src[name]).gif")
+    guard let components = URLComponents(string: src),
+          let host = components.host,
+          host.range(of: #"^media\d*\.giphy\.com$"#, options: .regularExpression) != nil else { return nil }
+    let pathParts = components.path.split(separator: "/")
+    guard pathParts.count >= 3, pathParts[0] == "media" else { return nil }
+    var original = components
+    original.path = "/" + pathParts.dropLast().joined(separator: "/") + "/giphy.gif"
+    return original.url
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
@@ -50,7 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
 
-        search.placeholderString = "Tenor에서 검색 후 Enter"
+        search.placeholderString = "GIPHY에서 검색 후 Enter"
         search.sendsWholeSearchString = true
         search.target = self
         search.action = #selector(runSearch)
@@ -79,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         window.makeFirstResponder(search)
-        webView.load(URLRequest(url: URL(string: "https://tenor.com/ko/")!))
+        webView.load(URLRequest(url: URL(string: "https://giphy.com/")!))
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -92,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let words = search.stringValue.split(separator: " ").joined(separator: "-")
         guard !words.isEmpty,
               let encoded = words.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-"))),
-              let url = URL(string: "https://tenor.com/ko/search/\(encoded)-gifs") else { return }
+              let url = URL(string: "https://giphy.com/search/\(encoded)") else { return }
         webView.load(URLRequest(url: url))
     }
 
@@ -154,11 +156,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
     }
 
-    // Tenor 밖의 링크는 기본 브라우저로 연다.
+    // GIPHY 밖의 링크는 기본 브라우저로 연다.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let url = action.request.url, action.targetFrame?.isMainFrame == true,
-           let host = url.host, host != "tenor.com", !host.hasSuffix(".tenor.com") {
+           let host = url.host, host != "giphy.com", !host.hasSuffix(".giphy.com") {
             if action.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
             decisionHandler(.cancel)
             return
@@ -169,7 +171,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = action.request.url {
-            if url.host?.hasSuffix("tenor.com") == true { webView.load(action.request) }
+            if url.host == "giphy.com" || url.host?.hasSuffix(".giphy.com") == true { webView.load(action.request) }
             else { NSWorkspace.shared.open(url) }
         }
         return nil
